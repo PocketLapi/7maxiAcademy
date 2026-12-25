@@ -10,6 +10,18 @@
   function isGroupLink(url) {
     return /^https:\/\/chat\.whatsapp\.com\/\S+$/.test(url || "");
   }
+  // Returns the number as +234XXXXXXXXXX (Nigeria) or +<country code>... (abroad), or "" if invalid.
+  // Accepted: 08031234567 (11 digits, starts 0), +2348031234567, 2348031234567,
+  // and international numbers that start with +.
+  function cleanPhone(raw) {
+    let text = String(raw).trim();
+    let plus = text.charAt(0) === "+";
+    let digits = text.replace(/[^0-9]/g, "");
+    if (/^0[789][01]\d{8}$/.test(digits)) return "+234" + digits.slice(1);
+    if (/^234[789][01]\d{8}$/.test(digits)) return "+" + digits;
+    if (plus && !digits.startsWith("234") && /^[1-9]\d{7,14}$/.test(digits)) return "+" + digits;
+    return "";
+  }
   function findTrack(id) {
     return S.tracks.find((t) => t.id === id) || null;
   }
@@ -121,7 +133,7 @@
   // 9. Track choices in the form
   let select = $("#f-track");
   select.innerHTML =
-    '<option value="">Choose a track…</option>' +
+    '<option value="" disabled selected>Choose a track…</option>' +
     S.tracks.map((t) => '<option value="' + esc(t.id) + '">' + esc(t.name) + "</option>").join("");
 
   // 10. "Register interest" and "Join this track" buttons go to the form
@@ -162,23 +174,31 @@
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     let name = $("#f-name").value.trim();
-    let digits = $("#f-phone").value.replace(/[^0-9]/g, "");
+    let phone = cleanPhone($("#f-phone").value);
     let track = findTrack(select.value);
 
     if (name.length < 2) return showError("Please enter your name.");
-    if (digits.length < 8 || digits.length > 15) return showError("Please enter a valid WhatsApp number.");
+    if (!phone) return showError("Enter a valid WhatsApp number, e.g. 08031234567 (11 digits), or start with + for a number outside Nigeria.");
     if (!track) return showError("Please choose a track.");
 
     errorBox.hidden = true;
     submitBtn.disabled = true;
     submitBtn.textContent = "Saving…";
 
-    // Netlify Forms saves the lead. If saving fails, the student still goes to the group.
-    let body = new URLSearchParams(new FormData(form)).toString();
+    // Save the lead to your Google Sheet (see config.js, leadsUrl).
+    // If saving fails or is not set up, the student still goes to the group.
+    let finish = () => showDone(name, track);
+    if (!S.leadsUrl) return finish();
+    let body = new URLSearchParams({
+      name: name,
+      whatsapp: phone,
+      track: track.name,
+    }).toString();
     let controller = new AbortController();
     let timer = setTimeout(() => controller.abort(), 5000);
-    fetch("/", {
+    fetch(S.leadsUrl, {
       method: "POST",
+      mode: "no-cors",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body,
       signal: controller.signal,
@@ -186,7 +206,7 @@
       .catch(() => {})
       .then(() => {
         clearTimeout(timer);
-        showDone(name, track);
+        finish();
       });
   });
 

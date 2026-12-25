@@ -12,7 +12,7 @@ window.SITE = {
   studentsTaught: "1,700+",
   liveClasses: "5–7 PM WAT, Mondays to Fridays and Sundays",
   mode: "Fully online",
-
+  leadsUrl: "https://script.google.com/macros/s/AKfycbzVbf2dDietpNivMzgu0KDV2GfYSKFeL0yyz6G6PlKP8zNYFEEx9m1swsoUE8RFjmJZ/exec",
   supportPhone: "+2348114937399",
   supportDisplay: "+234 811 493 7399",
 
@@ -26,7 +26,7 @@ window.SITE = {
       name: "Computer Literacy & Digital Skills",
       tag: "Start here",
       price: "₦5,000",
-      whatsapp: "https://chat.whatsapp.com/FsOAC8VjWUt2K0PVTUlEHNE",
+      whatsapp: "https://chat.whatsapp.com/FsOAC8VjWUt2K0PVTUlEHN",
       promise:
         "Stop feeling lost on a computer. Learn to use it with confidence for study, work and business.",
       meta: ["Complete beginners welcome", "Phone or laptop", "Full support"],
