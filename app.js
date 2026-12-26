@@ -1,3 +1,4 @@
+
 (function () {
   let S = window.SITE;
   let $ = (selector, root) => (root || document).querySelector(selector);
@@ -165,6 +166,14 @@
     $("#f-name").focus();
   });
 
+  // Where did this visitor come from? Links look like https://yoursite/?src=whatsapp
+  let params = new URLSearchParams(window.location.search);
+  let source =
+    (params.get("src") || params.get("utm_source") || "direct")
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, "")
+      .slice(0, 30) || "direct";
+
   // 11. Submit: check, save the lead, then go to the WhatsApp group
   function showError(message) {
     errorBox.textContent = message;
@@ -193,6 +202,7 @@
       name: name,
       whatsapp: phone,
       track: track.name,
+      source: source,
     }).toString();
     let controller = new AbortController();
     let timer = setTimeout(() => controller.abort(), 5000);

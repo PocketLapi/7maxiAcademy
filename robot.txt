@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://sevenmaxi.onrender.com/sitemap.xml
